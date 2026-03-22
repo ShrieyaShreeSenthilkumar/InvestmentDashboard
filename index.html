@@ -1,0 +1,686 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>Investment Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background: #f7fafc;
+        margin: 0;
+        padding: 0;
+      }
+
+      header {
+        background: #0f2a44;
+        color: white;
+        padding: 20px;
+        text-align: center;
+        font-size: 22px;
+        font-weight: bold;
+      }
+
+      .container {
+        display: grid;
+        grid-template-columns: 300px 1fr;
+        gap: 20px;
+        padding: 20px;
+      }
+
+      .card {
+        background: white;
+        padding: 20px;
+        border-radius: 12px;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+      }
+
+      input {
+        width: 100%;
+        padding: 10px;
+        margin: 8px 0;
+        border-radius: 6px;
+        border: 1px solid #ccc;
+      }
+
+      button {
+        width: 100%;
+        padding: 12px;
+        background: #ff6b6b;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-weight: bold;
+        cursor: pointer;
+      }
+
+      button:hover {
+        background: #ff4c4c;
+      }
+
+      .metrics {
+        display: flex;
+        gap: 20px;
+        margin-bottom: 20px;
+      }
+
+      .metric-box {
+        flex: 1;
+        background: #4ecdc4;
+        color: white;
+        padding: 15px;
+        border-radius: 10px;
+        text-align: center;
+      }
+
+      .tabs {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 10px;
+      }
+      .card {
+        background: white;
+        padding: 20px;
+        border-radius: 12px;
+        box-shadow: 0 6px 15px rgba(0, 0, 0, 0.06);
+      }
+
+      .tab {
+        padding: 10px 15px;
+        cursor: pointer;
+        border-radius: 8px;
+        background: #e2e8f0;
+      }
+
+      .tab.active {
+        background: #0f2a44;
+        color: white;
+      }
+      .faq-container {
+        max-width: 700px;
+        margin: 30px auto;
+        text-align: center;
+      }
+
+      .faq-title {
+        margin-bottom: 15px;
+      }
+
+      .faq-main {
+        background: #ffffff;
+        border-radius: 10px;
+        padding: 10px;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+      }
+
+      .faq-header {
+        display: flex;
+        justify-content: space-between;
+        cursor: pointer;
+        padding: 10px;
+        font-weight: bold;
+        color: #0f2a44;
+      }
+
+      .faq-content {
+        display: none;
+        margin-top: 10px;
+      }
+
+      .faq-item {
+        border-top: 1px solid #eee;
+        padding: 10px;
+        text-align: left;
+      }
+
+      .faq-question {
+        display: flex;
+        justify-content: space-between;
+        cursor: pointer;
+        color: #0f2a44;
+      }
+
+      .faq-answer {
+        display: none;
+        margin-top: 8px;
+        color: #555;
+        font-size: 14px;
+      }
+      #chatWidget {
+        position: fixed;
+        bottom: 20px;
+        left: 20px;
+      }
+
+      #chatButton {
+        background: #0f2a44;
+        color: white;
+        padding: 12px 16px;
+        border-radius: 25px;
+        cursor: pointer;
+        font-weight: bold;
+      }
+
+      #chatBox {
+        display: none;
+        width: 300px;
+        height: 400px;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+        flex-direction: column;
+        overflow: hidden;
+      }
+
+      #chatHeader {
+        background: #0f2a44;
+        color: white;
+        padding: 10px;
+        display: flex;
+        justify-content: space-between;
+      }
+
+      #chatContent {
+        flex: 1;
+        padding: 10px;
+        overflow-y: auto;
+        font-size: 14px;
+      }
+
+      #chatInputArea {
+        display: flex;
+        border-top: 1px solid #eee;
+      }
+
+      #chatInput {
+        flex: 1;
+        border: none;
+        padding: 10px;
+      }
+
+      #chatInputArea button {
+        background: #ff6b6b;
+        color: white;
+        border: none;
+        padding: 10px;
+        cursor: pointer;
+      }
+      #chatInputArea {
+        display: flex;
+        align-items: center;
+        border-top: 1px solid #eee;
+      }
+
+      #chatInput {
+        flex: 1;
+        padding: 10px;
+        border: none;
+        outline: none;
+      }
+
+      #sendBtn {
+        background: #ff6b6b;
+        color: white;
+        border: none;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        cursor: pointer;
+        font-size: 16px;
+        margin: 5px;
+      }
+
+      #sendBtn:hover {
+        background: #ff4c4c;
+      }
+
+      canvas {
+        height: 300px;
+        position: relative;
+      }
+    </style>
+  </head>
+
+  <body>
+    <header>Investment Dashboard</header>
+
+    <div class="container">
+      <!-- LEFT PANEL -->
+      <div class="card">
+        <h3>User Input</h3>
+
+        <input id="income" placeholder="Income" />
+        <input id="expenses" placeholder="Expenses" />
+        <input id="savings" placeholder="Savings Rate" />
+        <input id="risk" placeholder="Risk (0-1)" />
+        <input id="age" placeholder="Age" />
+        <input id="horizon" placeholder="Horizon (months)" />
+
+        <button onclick="runModel()">Run Model</button>
+      </div>
+
+      <!-- RIGHT PANEL -->
+      <div>
+        <!-- METRICS -->
+        <div class="metrics">
+          <div class="metric-box">
+            <h4>Sharpe Ratio</h4>
+            <p id="sharpe">-</p>
+          </div>
+
+          <div class="metric-box">
+            <h4>Max Drawdown</h4>
+            <p id="drawdown">-</p>
+          </div>
+        </div>
+
+        <!-- CHART CARD -->
+        <div class="card">
+          <!-- TOGGLE -->
+          <div class="tabs">
+            <div class="tab active" onclick="switchTab('portfolio')">
+              Portfolio
+            </div>
+            <div class="tab" onclick="switchTab('allocation')">Allocation</div>
+          </div>
+
+          <div class="chart-container">
+            <canvas id="portfolioChart"></canvas>
+            <canvas id="allocationChart" style="display: none"></canvas>
+          </div>
+
+          <div id="allocationDetails"></div>
+        </div>
+      </div>
+
+      <div class="card faq-container">
+        <h3 class="faq-title">FAQ - Understanding Your Results</h3>
+
+        <!-- MAIN DROPDOWN -->
+        <div class="faq-main">
+          <div class="faq-header" onclick="toggleMainFAQ()">
+            <span>View Questions</span>
+            <span id="mainArrow">▼</span>
+          </div>
+
+          <div id="faqContent" class="faq-content">
+            <!-- ITEM -->
+            <div class="faq-item">
+              <div class="faq-question" onclick="toggleAnswer(this)">
+                What is Sharpe Ratio? <span>▼</span>
+              </div>
+              <div class="faq-answer">
+                Sharpe Ratio measures how much return you are getting for the
+                risk you take. Higher is better.
+              </div>
+            </div>
+
+            <div class="faq-item">
+              <div class="faq-question" onclick="toggleAnswer(this)">
+                What is Max Drawdown? <span>▼</span>
+              </div>
+              <div class="faq-answer">
+                Max Drawdown shows the largest drop in your portfolio from peak
+                to lowest point.
+              </div>
+            </div>
+
+            <div class="faq-item">
+              <div class="faq-question" onclick="toggleAnswer(this)">
+                What does the Portfolio Graph show? <span>▼</span>
+              </div>
+              <div class="faq-answer">
+                It shows how your investment value grows over time based on AI
+                decisions.
+              </div>
+            </div>
+
+            <div class="faq-item">
+              <div class="faq-question" onclick="toggleAnswer(this)">
+                What is Allocation? <span>▼</span>
+              </div>
+              <div class="faq-answer">
+                Allocation shows how your money is divided across assets like
+                stocks, gold, crypto, etc.
+              </div>
+            </div>
+
+            <div class="faq-item">
+              <div class="faq-question" onclick="toggleAnswer(this)">
+                What do these assets mean? <span>▼</span>
+              </div>
+              <div class="faq-answer">
+                <b>Stock:</b> High return, high risk<br />
+                <b>SIP:</b> Gradual investment strategy<br />
+                <b>Gold:</b> Safe asset<br />
+                <b>Crypto:</b> High risk, volatile<br />
+                <b>FD:</b> Stable, low-risk return
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      let portfolioChart, allocationChart;
+
+      function switchTab(type) {
+        document
+          .querySelectorAll(".tab")
+          .forEach((t) => t.classList.remove("active"));
+
+        if (type === "portfolio") {
+          document.querySelectorAll(".tab")[0].classList.add("active");
+          document.getElementById("portfolioChart").style.display = "block";
+          document.getElementById("allocationChart").style.display = "none";
+        } else if (type === "allocation") {
+          document.querySelectorAll(".tab")[1].classList.add("active");
+          document.getElementById("portfolioChart").style.display = "none";
+          document.getElementById("allocationChart").style.display = "block";
+        }
+      }
+      function toggleMainFAQ() {
+        const content = document.getElementById("faqContent");
+        const arrow = document.getElementById("mainArrow");
+
+        if (content.style.display === "block") {
+          content.style.display = "none";
+          arrow.innerText = "▼";
+        } else {
+          content.style.display = "block";
+          arrow.innerText = "▲";
+        }
+      }
+
+      function toggleAnswer(element) {
+        const answer = element.nextElementSibling;
+        const arrow = element.querySelector("span");
+
+        if (answer.style.display === "block") {
+          answer.style.display = "none";
+          arrow.innerText = "▼";
+        } else {
+          answer.style.display = "block";
+          arrow.innerText = "▲";
+        }
+      }
+      function toggleChat() {
+        const box = document.getElementById("chatBox");
+        const button = document.getElementById("chatButton");
+
+        if (box.style.display === "flex") {
+          // CLOSE CHAT
+          box.style.display = "none";
+          button.style.display = "block"; // show button again
+        } else {
+          // OPEN CHAT
+          box.style.display = "flex";
+          button.style.display = "none"; // hide button
+
+          if (window.latestExplanation) {
+            document.getElementById("chatContent").innerHTML = "";
+            addMessage(window.latestExplanation, "bot");
+          }
+        }
+      }
+
+      function cleanText(text) {
+        return text
+          .replace(/\*\*/g, "") // remove **
+          .replace(/\*/g, ""); // remove *
+      }
+
+      function addMessage(text, sender = "bot") {
+        const div = document.createElement("div");
+        div.style.margin = "8px 0";
+
+        const clean = cleanText(text);
+
+        div.innerHTML =
+          sender === "user" ? `<b>You:</b> ${clean}` : `<b>AI:</b> ${clean}`;
+
+        document.getElementById("chatContent").appendChild(div);
+      }
+      async function sendMessage() {
+        const input = document.getElementById("chatInput");
+        const text = input.value;
+
+        addMessage(text, "user");
+
+        const res = await fetch("http://127.0.0.1:5000/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message: text }),
+        });
+
+        const data = await res.json();
+
+        addMessage(data.reply, "bot");
+
+        input.value = "";
+      }
+      async function runModel() {
+        const inputData = {
+          income: parseFloat(income.value),
+          expenses: parseFloat(expenses.value),
+          savings_rate: parseFloat(savings.value),
+          risk_tolerance: parseFloat(risk.value),
+          age: parseInt(age.value),
+          investment_horizon: parseInt(horizon.value),
+        };
+
+        const res = await fetch("http://127.0.0.1:5000/run", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(inputData),
+        });
+
+        const data = await res.json();
+        window.latestExplanation = data.explanation;
+
+        sharpe.innerText = data.sharpe.toFixed(3);
+        drawdown.innerText = data.drawdown.toFixed(3);
+
+        if (portfolioChart) portfolioChart.destroy();
+        if (allocationChart) allocationChart.destroy();
+
+        portfolioChart = new Chart(document.getElementById("portfolioChart"), {
+          type: "line",
+          data: {
+            labels: data.portfolio.map((_, i) => i),
+            datasets: [
+              {
+                label: "Portfolio Value",
+                data: data.portfolio,
+
+                borderColor: "#FF6B6B",
+                backgroundColor: "rgba(255,107,107,0.15)",
+                fill: true,
+                tension: 0.4,
+                borderWidth: 2,
+                pointRadius: 0,
+              },
+            ],
+          },
+
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            plugins: {
+              legend: {
+                display: true,
+                labels: {
+                  color: "#1A202C",
+                  font: { size: 14 },
+                },
+              },
+              tooltip: {
+                mode: "index",
+                intersect: false,
+                backgroundColor: "#0F2A44",
+                titleColor: "#fff",
+                bodyColor: "#fff",
+              },
+            },
+
+            scales: {
+              x: {
+                grid: {
+                  display: false,
+                },
+                ticks: {
+                  color: "#4A5568",
+                },
+              },
+              y: {
+                grid: {
+                  color: "rgba(0,0,0,0.05)",
+                },
+                ticks: {
+                  color: "#4A5568",
+                },
+              },
+            },
+          },
+        });
+        let lastAlloc = data.allocations[data.allocations.length - 1];
+
+        // Normalize
+        const sum = lastAlloc.reduce((a, b) => a + b, 0);
+        lastAlloc = lastAlloc.map((v) => v / sum);
+
+        // Destroy old
+        if (allocationChart) allocationChart.destroy();
+
+        allocationChart = new Chart(
+          document.getElementById("allocationChart"),
+          {
+            type: "doughnut",
+            data: {
+              labels: ["Stock", "SIP", "Gold", "Crypto", "FD"],
+              datasets: [
+                {
+                  data: lastAlloc,
+                  backgroundColor: [
+                    "#0F2A44",
+                    "#4ECDC4",
+                    "#FF6B6B",
+                    "#FFA500",
+                    "#999",
+                  ],
+                  borderWidth: 2,
+                },
+              ],
+            },
+            options: {
+              cutout: "65%",
+              plugins: {
+                legend: {
+                  position: "bottom",
+                  labels: {
+                    color: "#1A202C",
+                  },
+                },
+                tooltip: {
+                  callbacks: {
+                    label: function (context) {
+                      return (
+                        context.label +
+                        ": " +
+                        (context.raw * 100).toFixed(1) +
+                        "%"
+                      );
+                    },
+                  },
+                },
+              },
+            },
+          },
+        );
+
+        // Prepare data
+        const labels = data.allocations.map((_, i) => i);
+
+        const assets = ["Stock", "SIP", "Gold", "Crypto", "FD"];
+        const colors = ["#0F2A44", "#4ECDC4", "#FF6B6B", "#FFA500", "#999"];
+
+        // Initialize arrays
+        let stackedData = [[], [], [], [], []];
+
+        // Normalize and fill
+        data.allocations.forEach((step) => {
+          const sum = step.reduce((a, b) => a + b, 0);
+          const norm = step.map((v) => v / sum);
+
+          norm.forEach((v, i) => {
+            stackedData[i].push(v);
+          });
+        });
+
+        const balance = data.portfolio[data.portfolio.length - 1];
+        const label = ["Stock", "SIP", "Gold", "Crypto", "FD"];
+
+        let html = `
+      <div style="
+        margin-top:15px;
+        background:#ffffff;
+        padding:15px;
+        border-radius:10px;
+        box-shadow:0 4px 10px rgba(0,0,0,0.05);
+      ">
+        <h4 style="margin-bottom:10px;">Investment Breakdown</h4>
+      `;
+
+        lastAlloc.forEach((v, i) => {
+          const amount = v * balance;
+
+          html += `
+          <div style="
+            display:flex;
+            justify-content:space-between;
+            padding:6px 0;
+            border-bottom:1px solid #eee;
+          ">
+            <span>${label[i]}</span>
+            <span>
+              ₹${amount.toFixed(0)}
+              <span style="color:#888;">(${(v * 100).toFixed(1)}%)</span>
+            </span>
+          </div>
+        `;
+        });
+
+        html += "</div>";
+
+        document.getElementById("allocationDetails").innerHTML = html;
+
+        document.getElementById("llmExplanation").innerHTML = `
+  <h3>AI Explanation</h3>
+  <p>${data.explanation}</p>
+`;
+      }
+    </script>
+    <div id="chatWidget">
+      <!-- BUTTON -->
+      <div id="chatButton" onclick="toggleChat()">💬 Explain</div>
+
+      <!-- CHAT BOX -->
+      <div id="chatBox">
+        <div id="chatHeader">
+          AI Financial Assistant
+          <span onclick="toggleChat()" style="cursor: pointer">✖</span>
+        </div>
+
+        <div id="chatContent"></div>
+
+        <div id="chatInputArea">
+          <input id="chatInput" placeholder="Ask something..." />
+          <button onclick="sendMessage()" id="sendBtn">➤</button>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
